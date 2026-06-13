@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>香りの稽古場 — Parfum Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* --- パレット（添付画像より）--- */
+    --bg:#f3f0ee;
+    --surface:#ffffff;
+    --surface-2:#faf6f5;
+    --line:#e4dbd9;
+    --ink:#3a2b25;        /* タイトルの焦げ茶 */
+    --ink-dim:#8c7d77;
+    --ink-faint:#bcb1ad;
+    --rose:#bf808c;       /* #BF808C 主役のモーヴ */
+    --pink-pale:#ebcdcf;  /* #EBCDCF */
+    --pink-dusty:#d9a7a7; /* #D9A7A7 */
+    --teal-soft:#95bfbb;  /* #95BFBB */
+    --teal-deep:#51a696;  /* #51A696 */
+    --good:#51a696;       /* 正解＝ティール */
+    --bad:#bf808c;        /* 不正解＝モーヴ */
+    /* 分野ごとの色（5色＋調和した中間色で8分野へ）*/
+    --c-conc:#bf808c;
+    --c-note:#d9a7a7;
+    --c-fam:#51a696;
+    --c-mat:#95bfbb;
+    --c-hist:#c79aa1;
+    --c-nose:#a87884;
+    --c-term:#7fb0ac;
+    --c-serve:#e0b6b8;
+    /* --- 統一フォント：ラテンはCormorant、和文はShippori明朝。すべてセリフ系で揃える --- */
+    --font:"Cormorant Garamond","Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:500;
+    -webkit-font-smoothing:antialiased;line-height:1.8;letter-spacing:.01em}
+  body{
+    min-height:100vh;
+    background:radial-gradient(120% 80% at 50% -8%, #ffffff 0%, var(--bg) 60%) fixed;
+    display:flex;justify-content:center;padding:28px 16px 64px;
+  }
+  .app{width:100%;max-width:580px}
+
+  /* ---------- 共通 ---------- */
+  .eyebrow{font-family:var(--font);font-style:italic;font-size:16px;letter-spacing:.06em;
+    color:var(--rose);display:flex;align-items:center;gap:10px}
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--rose);opacity:.55}
+  .screen{animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* ---------- ホーム ---------- */
+  .hero{text-align:center;margin:18px 0 30px}
+  .hero h1{font-family:var(--font);font-weight:500;font-size:52px;line-height:1.05;
+    letter-spacing:.06em;margin:14px 0 6px;color:var(--ink)}
+  .hero .jp{font-size:19px;color:var(--ink);letter-spacing:.22em;font-weight:600}
+  .hero p{color:var(--ink-dim);font-size:15px;max-width:30em;margin:12px auto 0}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:22px;margin-bottom:16px;box-shadow:0 12px 30px -22px rgba(58,43,37,.4)}
+  .panel-label{font-style:italic;font-size:18px;color:var(--rose);margin-bottom:14px;
+    display:flex;justify-content:space-between;align-items:baseline;letter-spacing:.04em}
+  .panel-label .meta{font-style:normal;font-size:12px;letter-spacing:.14em;color:var(--ink-faint)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:9px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14px;
+    color:var(--ink-dim);transition:all .18s;display:flex;align-items:center;gap:8px;background:var(--surface-2)}
+  .chip .dot{width:9px;height:9px;border-radius:50%;background:var(--hue,var(--rose));opacity:.55;transition:opacity .18s}
+  .chip[aria-pressed="true"]{color:var(--ink);border-color:var(--hue,var(--rose));
+    background:color-mix(in srgb,var(--hue,var(--rose)) 16%, #fff)}
+  .chip[aria-pressed="true"] .dot{opacity:1}
+  .chip .n{font-size:11px;color:var(--ink-faint)}
+  .chip-all{margin-top:13px;font-size:13px;letter-spacing:.08em;color:var(--ink-faint);
+    text-decoration:underline;text-underline-offset:3px}
+
+  .seg{display:flex;gap:8px}
+  .seg button{flex:1;border:1px solid var(--line);border-radius:11px;padding:11px 0;font-size:15px;
+    color:var(--ink-dim);transition:all .18s;background:var(--surface-2);letter-spacing:.04em}
+  .seg button[aria-pressed="true"]{background:var(--rose);color:#fff;border-color:var(--rose);font-weight:600}
+
+  .start{width:100%;margin-top:4px;background:var(--rose);color:#fff;font-weight:600;font-size:17px;
+    letter-spacing:.08em;padding:16px;border-radius:14px;transition:transform .15s,box-shadow .2s;
+    box-shadow:0 10px 26px -12px rgba(191,128,140,.85)}
+  .start:hover{transform:translateY(-2px);box-shadow:0 14px 32px -12px rgba(191,128,140,.95)}
+  .start:active{transform:translateY(0)}
+  .start[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none}
+
+  .review-btn{width:100%;margin-top:11px;border:1px solid var(--line);border-radius:14px;padding:14px;
+    color:var(--ink);font-size:15px;transition:all .18s;display:flex;justify-content:center;
+    align-items:center;gap:9px;background:var(--surface);letter-spacing:.05em}
+  .review-btn:hover:not([disabled]){border-color:var(--rose);background:color-mix(in srgb,var(--rose) 9%,#fff)}
+  .review-btn[disabled]{opacity:.4;cursor:not-allowed}
+  .review-btn .cnt{color:var(--rose);font-weight:700;font-size:18px}
+
+  .stat-row{display:flex;gap:14px}
+  .stat{flex:1;text-align:center;background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:14px 8px}
+  .stat .v{font-size:34px;color:var(--rose);line-height:1;font-weight:500}
+  .stat .l{font-size:11px;color:var(--ink-faint);letter-spacing:.12em;margin-top:6px}
+  .reset-link{display:block;width:100%;text-align:center;margin-top:16px;font-size:11px;
+    letter-spacing:.12em;color:var(--ink-faint)}
+
+  /* ---------- 出題 ---------- */
+  .q-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .q-cat{font-style:italic;font-size:17px;color:var(--hue,var(--rose));display:flex;align-items:center;gap:9px;letter-spacing:.04em}
+  .q-cat .dot{width:10px;height:10px;border-radius:50%;background:var(--hue)}
+  .q-count{font-size:13px;letter-spacing:.16em;color:var(--ink-faint)}
+  .trail{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:26px}
+  .trail i{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--pink-dusty));
+    border-radius:2px;transition:width .45s cubic-bezier(.2,.7,.2,1)}
+
+  .question{font-size:23px;line-height:1.65;font-weight:600;margin-bottom:22px;letter-spacing:.02em}
+  .options{display:flex;flex-direction:column;gap:11px}
+  .opt{text-align:left;border:1px solid var(--line);border-radius:14px;padding:15px 17px;font-size:16px;
+    color:var(--ink);display:flex;gap:14px;align-items:flex-start;transition:border-color .15s,background .15s;
+    background:var(--surface);line-height:1.6}
+  .opt:hover:not(:disabled){border-color:var(--rose)}
+  .opt .mark{font-style:italic;color:var(--ink-faint);font-size:18px;flex-shrink:0;width:18px;transition:color .15s}
+  .opt:disabled{cursor:default}
+  .opt.is-correct{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,#fff)}
+  .opt.is-correct .mark{color:var(--good)}
+  .opt.is-wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,#fff)}
+  .opt.is-wrong .mark{color:var(--bad)}
+  .opt.dim{opacity:.45}
+
+  .explain{margin-top:18px;border-left:3px solid var(--rose);background:var(--surface-2);
+    border-radius:0 12px 12px 0;padding:16px 18px;animation:rise .35s}
+  .explain .verdict{font-size:21px;font-style:italic;margin-bottom:7px;letter-spacing:.04em}
+  .explain .verdict.ok{color:var(--good)}
+  .explain .verdict.ng{color:var(--bad)}
+  .explain p{font-size:15px;color:var(--ink-dim);line-height:1.85}
+  .next{width:100%;margin-top:16px;background:var(--ink);color:#fdfaf9;font-weight:600;font-size:16px;
+    letter-spacing:.06em;padding:15px;border-radius:13px;transition:transform .15s}
+  .next:hover{transform:translateY(-2px)}
+
+  /* ---------- 結果 ---------- */
+  .result{text-align:center}
+  .bottle{margin:6px auto 8px;display:block}
+  .result h2{font-size:40px;font-weight:500;margin-bottom:4px;letter-spacing:.04em}
+  .result .sub{color:var(--ink-dim);font-size:15px;margin-bottom:22px}
+  .bars{text-align:left;margin:4px 0 8px}
+  .bar-row{margin-bottom:13px}
+  .bar-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+  .bar-head .name{color:var(--ink);display:flex;align-items:center;gap:8px}
+  .bar-head .name .dot{width:8px;height:8px;border-radius:50%;background:var(--hue)}
+  .bar-head .pct{color:var(--ink-faint)}
+  .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--hue);border-radius:4px;transition:width .7s cubic-bezier(.2,.7,.2,1)}
+  .footnote{font-size:13px;color:var(--ink-faint);text-align:center;margin-top:26px;font-style:italic;letter-spacing:.03em}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   香りの稽古場 — 香水知識の選択式トレーナー（GitHub Pages 版）
+   記録はこの端末のブラウザに保存されます（localStorage）
+   ============================================================ */
+
+const CATS = {
+  conc:  { label:"濃度・賦香率", hue:"var(--c-conc)" },
+  note:  { label:"ノートとピラミッド", hue:"var(--c-note)" },
+  fam:   { label:"香りの系統", hue:"var(--c-fam)" },
+  mat:   { label:"原料と抽出", hue:"var(--c-mat)" },
+  hist:  { label:"香水の歴史", hue:"var(--c-hist)" },
+  nose:  { label:"調香師と名香", hue:"var(--c-nose)" },
+  term:  { label:"専門用語", hue:"var(--c-term)" },
+  serve: { label:"接客と実用", hue:"var(--c-serve)" },
+};
+
+// answer = 正解の選択肢インデックス（0始まり）
+const QUESTIONS = [
+  // ---- 濃度・賦香率 ----
+  {c:"conc",q:"一般に、賦香率（香料原液の濃度）が最も高い分類はどれ？",
+   o:["オーデコロン","オードトワレ","オードパルファン","パルファン（香水）"],a:3,
+   e:"パルファン（エクストレ＝香水）が約15〜30%と最も高濃度。以下、オードパルファン>オードトワレ>オーデコロンの順に薄くなり、持続も短くなる。"},
+  {c:"conc",q:"オードトワレ（EDT）の賦香率の目安として最も近いのは？",
+   o:["1%未満","約2〜5%","約5〜10%","約20〜30%"],a:2,
+   e:"EDTは約5〜10%（資料により4〜8%）。日中の軽い使用向き。オードパルファンは約10〜15%、オーデコロンは約2〜5%が目安。"},
+  {c:"conc",q:"「オーデコロン」という名前の由来となった都市は？",
+   o:["フランス・グラース","ドイツ・ケルン","イタリア・フィレンツェ","イギリス・ロンドン"],a:1,
+   e:"18世紀初頭、ケルン（Cologne）でファリナが作った爽やかな柑橘調の「ケルンの水」が語源。賦香率は低めで軽快。"},
+  {c:"conc",q:"賦香率が高い香水ほど、一般的にどうなる？",
+   o:["香り立ちが弱く短命","香り立ちが強く持続も長い","色が必ず濃くなる","アルコール感が強くなる"],a:1,
+   e:"原液の割合が多いほど香りは濃く、持続も長くなる傾向。逆に薄いタイプは軽く立ち上がり、消えるのも早い。"},
+  {c:"conc",q:"賦香率が最も低く、ボディスプレー的に軽く使う分類は？",
+   o:["パルファン","オードパルファン","オードトワレ","オーフレッシュ（オードフレッシュ）"],a:3,
+   e:"オーフレッシュは約1〜3%程度と最も低濃度。香りはごく軽く、持続は短い。"},
+  {c:"conc",q:"同じ銘柄でもEDPとEDTで香りの印象が変わる主な理由は？",
+   o:["瓶の形が違うから","賦香率や香料構成が異なるから","産地が違うから","保存料の差"],a:1,
+   e:"濃度が変わると配合バランスや感じ方・持続が変化するため、同名でもEDPはより濃厚・重心が低く、EDTは軽快に作られることが多い。"},
+  {c:"conc",q:"パルファン（香水）の持続時間の目安として最も近いのは？",
+   o:["15分程度","1時間以内","2〜3時間","5〜7時間以上"],a:3,
+   e:"高濃度のパルファンは5〜7時間以上残ることが多い。オードトワレは3〜4時間、オーデコロンは1〜2時間程度が目安。"},
+
+  // ---- ノートとピラミッド ----
+  {c:"note",q:"つけた直後の第一印象をつくる、揮発の速いノートは？",
+   o:["トップノート","ミドルノート","ベースノート","ドライダウン"],a:0,
+   e:"トップノートは最も揮発が速く、第一印象を担う。柑橘・ハーブ・アルデヒドなどが代表で、15分〜2時間ほどで消えていく。"},
+  {c:"note",q:"香りの「本体・中心」と呼ばれ、個性を決めるノートは？",
+   o:["トップノート","ミドル（ハート）ノート","ベースノート","シラージュ"],a:1,
+   e:"ミドル（ハート）ノートは香りの骨格・テーマ。ローズやジャスミンなどのフローラル、スパイスがよく使われる。"},
+  {c:"note",q:"最も長く肌に残るノートは？",
+   o:["トップノート","ミドルノート","ベースノート","アコード"],a:2,
+   e:"ベース（ラスト）ノートは分子量が大きく揮発が遅いため最後まで残る。樹脂・ウッド・ムスク・バニラなどが代表。"},
+  {c:"note",q:"次のうち、ベースノートに使われやすい原料は？",
+   o:["ベルガモット","レモン","サンダルウッド","ペパーミント"],a:2,
+   e:"サンダルウッドのようなウッディ・樹脂・ムスク系は揮発が遅くベース向き。柑橘やミントは揮発が速くトップに位置する。"},
+  {c:"note",q:"時間が経ち、最後にベースを中心とした香りへ落ち着く段階を何という？",
+   o:["シラージュ","ドライダウン","アコード","ソリフロール"],a:1,
+   e:"ドライダウンは香りが完成形に落ち着く最終段階。そのブランドの本質が最も表れるとされ、肌での確認が大切。"},
+  {c:"note",q:"香りのピラミッドで、トップに位置しやすい原料は？",
+   o:["パチョリ","ベルガモット","バニラ","ムスク"],a:1,
+   e:"ベルガモットなど柑橘は軽く揮発が速いためトップ。パチョリ・バニラ・ムスクは重く長く残るベース寄り。"},
+
+  // ---- 香りの系統 ----
+  {c:"fam",q:"フゼア（フージェア）調の核となる香りの組み合わせは？",
+   o:["柑橘＋ミント","ラベンダー＋オークモス＋クマリン","バラ＋スズラン","海塩＋メロン"],a:1,
+   e:"フゼア（＝シダの意）はラベンダー、オークモス、クマリンの三角形が骨格。メンズ香水の王道系統。"},
+  {c:"fam",q:"フゼア調の起源とされ、初めて合成クマリンを用いた香水は？",
+   o:["コティ「シプレ」","ウビガン「フゼア・ロワイヤル」","シャネル「No.5」","ゲラン「シャリマー」"],a:1,
+   e:"1882年のウビガン「フゼア・ロワイヤル」が合成クマリンを採用し、フゼア系統の出発点となった。"},
+  {c:"fam",q:"シプレ調の核となる組み合わせは？",
+   o:["ベルガモット＋オークモス＋ラブダナム","バニラ＋トンカ","柑橘のみ","ローズ＋ミュゲ"],a:0,
+   e:"シプレ（キプロス島の意）はベルガモットの明るさ、オークモスの深み、ラブダナム（＋パチョリ）の土っぽさが三本柱。"},
+  {c:"fam",q:"シプレという系統名を広めた1917年の香水は？",
+   o:["ゲラン「ジッキー」","コティ「シプレ」","ディオール「ミス ディオール」","シャネル「No.19」"],a:1,
+   e:"フランソワ・コティの「シプレ」（1917）が系統名の由来。以後この骨格を持つ香りを総称してシプレと呼ぶ。"},
+  {c:"fam",q:"バニラ・樹脂・スパイスで甘く重厚な、シャリマーに代表される系統は？",
+   o:["シトラス","オリエンタル（アンバー）","アクアティック","グリーン"],a:1,
+   e:"オリエンタル（アンバー）系はバニラ・ベンゾイン・スパイスなどで官能的・重厚。ゲラン「シャリマー」が金字塔。"},
+  {c:"fam",q:"焼き菓子やキャラメルのような甘い食べ物を思わせる系統は？",
+   o:["フゼア","グルマン","レザー","シプレ"],a:1,
+   e:"グルマン（＝食いしん坊の意）はバニラ・カラメル・チョコなど食べ物的な甘さが主役。比較的新しい系統。"},
+  {c:"fam",q:"単一の花の香りを主役に構成したものを何という？",
+   o:["アコード","ソリフロール","シラージュ","シプレ"],a:1,
+   e:"ソリフロールは一つの花（バラ、スズランなど）を中心に据えた構成。フローラル系の一形態。"},
+  {c:"fam",q:"次のうち、ウッディ系統の代表原料でないものは？",
+   o:["サンダルウッド","シダーウッド","ベチバー","レモン"],a:3,
+   e:"サンダルウッド・シダーウッド・ベチバーはいずれもウッディの柱。レモンは柑橘（シトラス）系でトップノート向き。"},
+
+  // ---- 原料と抽出 ----
+  {c:"mat",q:"オレンジやレモンなど柑橘の精油を得る代表的な方法は？",
+   o:["水蒸気蒸留法","圧搾法","アンフルラージュ","乾留"],a:1,
+   e:"柑橘は果皮を搾る圧搾法（コールドプレス）が基本。熱を加えないため、みずみずしい香りが得られる。"},
+  {c:"mat",q:"熱に弱い花から溶剤抽出で得る、高純度の芳香成分の最終形は？",
+   o:["コンクリート","アブソリュート","ウォーター","チンキ"],a:1,
+   e:"溶剤抽出ではまず半固体のコンクリートを得て、そこからアルコールで精製したものがアブソリュート。ジャスミン等に多用。"},
+  {c:"mat",q:"油脂に香りを吸着させる、ジャスミンなど繊細な花に用いた古典的手法は？",
+   o:["アンフルラージュ（油脂吸着法）","水蒸気蒸留","圧搾","超臨界抽出"],a:0,
+   e:"アンフルラージュは無臭の脂に花の香りを移す伝統技法。手間がかかるため現在はほぼ溶剤抽出に置き換わった。"},
+  {c:"mat",q:"精油抽出で最も広く使われている基本的な方法は？",
+   o:["圧搾法","水蒸気蒸留法","アンフルラージュ","冷浸法"],a:1,
+   e:"水蒸気蒸留法が最も一般的。原料に蒸気を通し、揮発した芳香成分を冷却・分離する。ローズオットーなどが代表。"},
+  {c:"mat",q:"マッコウクジラ由来の、希少で珍重された動物性香料は？",
+   o:["ムスク","シベット","アンバーグリス（龍涎香）","カストリウム"],a:2,
+   e:"アンバーグリス＝龍涎香はマッコウクジラ由来。保香力が高く珍重された。現在は合成や代替原料が主流。"},
+  {c:"mat",q:"植物性原料の中でも特に高価で、根茎を数年熟成させて使うのは？",
+   o:["バニラ","アイリス（オリス）","パチョリ","ラベンダー"],a:1,
+   e:"アイリス（オリス）の根茎は数年寝かせてから加工する手間のかかる原料で、最も高価な天然香料の一つとされる。"},
+  {c:"mat",q:"クマリンを多く含み、甘く干し草のような香りを持つ豆は？",
+   o:["トンカビーン","カカオ豆","コーヒー豆","バニラビーンズ"],a:0,
+   e:"トンカビーンはクマリンを豊富に含み、フゼア調の甘さを支える。バニラとはまた違う粉っぽく温かな甘さ。"},
+  {c:"mat",q:"ビター／スイートオレンジの花から水蒸気蒸留で得る精油の名は？",
+   o:["プチグレン","ネロリ","ベルガモット","ベンゾイン"],a:1,
+   e:"花を蒸留したものがネロリ。同じ花を溶剤抽出するとオレンジフラワーアブソリュート、枝葉からはプチグレンが得られる。"},
+  {c:"mat",q:"フランス・グラースが香料の都として発展した、もとの地場産業は？",
+   o:["ワイン醸造","皮なめし（革手袋）","製紙","織物"],a:1,
+   e:"グラースは革手袋産業が盛んで、革の臭い消しに香料を使ったのが香水の都への出発点とされる。"},
+  {c:"mat",q:"乳香（フランキンセンス）や没薬（ミルラ）は、どの分類の原料？",
+   o:["柑橘","樹脂（レジン）","花","動物性"],a:1,
+   e:"乳香・没薬は樹木から採れる樹脂系。古来より宗教儀式や薫香に使われ、温かく荘厳な香りを持つ。"},
+
+  // ---- 香水の歴史 ----
+  {c:"hist",q:"合成香料（クマリン・バニリン）を用い「最初の近代香水」とされるゲランの作品は？",
+   o:["シャリマー","ジッキー（Jicky）","ミツコ","No.5"],a:1,
+   e:"1889年のゲラン「ジッキー」。天然と合成を組み合わせ、特定の花を写すのでなく抽象的な香りを構築した点で近代香水の祖とされる。"},
+  {c:"hist",q:"古代エジプトで神殿で焚かれた、有名な薫香の名は？",
+   o:["キフィ","ポマンダー","アタール","ハンガリーウォーター"],a:0,
+   e:"キフィ（Kyphi）は複数の樹脂・香草を練り合わせた古代エジプトの薫香。宗教儀式や鎮静に用いられた。"},
+  {c:"hist",q:"14世紀頃に登場し、ローズマリーを主としたアルコール香水の先駆けは？",
+   o:["オーデコロン","ハンガリーウォーター","キフィ","シプレ"],a:1,
+   e:"ハンガリーウォーターはローズマリーなどをアルコールに浸した初期のアルコール系香水で、アルコール香水の先駆けとされる。"},
+  {c:"hist",q:"1921年のシャネル「No.5」を特徴づけた、当時新しかった香料は？",
+   o:["クマリン","アルデヒド","バニリン","ムスクケトン"],a:1,
+   e:"調香師エルネスト・ボーがアルデヒドを大胆に使い、抽象的でモダンな香りを実現。香水史の転換点となった。"},
+  {c:"hist",q:"フゼア調を生んだ合成クマリンが初めて合成されたのは、いつ頃？",
+   o:["17世紀","18世紀","19世紀（1868年）","20世紀"],a:2,
+   e:"クマリンは1868年に合成された。合成香料の実用化が、天然原料に縛られない近代調香の幕を開けた。"},
+  {c:"hist",q:"オーデコロンを生み、その名を残したファリナが活動した都市は？",
+   o:["パリ","ケルン","ミラノ","ウィーン"],a:1,
+   e:"ジョヴァンニ・マリア・ファリナが18世紀初頭ケルンで「ケルンの水」を製造。これがオーデコロンの始まり。"},
+
+  // ---- 調香師と名香 ----
+  {c:"nose",q:"シャネル「No.5」を調香した人物は？",
+   o:["ジャック・ゲラン","エルネスト・ボー","エドモン・ルドニツカ","フランソワ・コティ"],a:1,
+   e:"エルネスト・ボーがアルデヒドを軸にNo.5を生んだ。ロシア帝室の調香師を務めた経歴を持つ。"},
+  {c:"nose",q:"「シャリマー」「ミツコ」を生んだ、ゲラン家の名調香師は？",
+   o:["エメ・ゲラン","ジャック・ゲラン","ティエリー・ワッサー","ジャン＝ポール・ゲラン"],a:1,
+   e:"ジャック・ゲランはシャリマー（オリエンタル）やミツコ（シプレ）など、系統を代表する名香を多数手がけた。"},
+  {c:"nose",q:"調香師を指すフランス語の通称はどれ？",
+   o:["ソムリエ","ネ（Nez＝鼻）","シェフ","アトリエ"],a:1,
+   e:"調香師は「ネ（Nez）」＝鼻と呼ばれる。膨大な香料を記憶し組み立てる、香りの設計者。"},
+  {c:"nose",q:"調香師が多数の香料瓶を扇状に並べて作業する台を何という？",
+   o:["パレット","オルガン（調香台）","アトリエ","アコード"],a:1,
+   e:"香料を音階に見立てて並べる作業台を「オルガン（perfumer's organ）」と呼ぶ。香りを楽曲に例える文化の表れ。"},
+  {c:"nose",q:"ゲラン「ミツコ」（1919）が属する代表的な系統は？",
+   o:["フゼア","シプレ","アクアティック","グルマン"],a:1,
+   e:"ミツコは桃のニュアンスを湛えたシプレの名作。ベルガモット×オークモスの骨格を持つ。"},
+  {c:"nose",q:"香水を大量生産・大衆化し、ラリックの美しい瓶でも知られる近代香水産業の立役者は？",
+   o:["フランソワ・コティ","ピエール・ゲラン","アンリ・ロベール","ジャン・パトゥ"],a:0,
+   e:"フランソワ・コティは香りと美しい瓶・流通を結びつけ、近代香水産業の礎を築いた人物として知られる。"},
+
+  // ---- 専門用語 ----
+  {c:"term",q:"「シラージュ（sillage）」が指すものは？",
+   o:["瓶のデザイン","残り香・香りの軌跡","賦香率","抽出法"],a:1,
+   e:"シラージュは、その人が通った後に残る香りの広がり・余韻のこと。強い／控えめといった表現で使われる。"},
+  {c:"term",q:"複数の香料が溶け合い、一つの香りとして感じられる組み合わせを何という？",
+   o:["ノート","アコード","シラージュ","ドライダウン"],a:1,
+   e:"アコード（accord）は和音のように調和した香りのまとまり。調香の最小単位の一つで、香りの個性を形づくる。"},
+  {c:"term",q:"「賦香率」が表すものは？",
+   o:["アルコール度数","香料原液が全体に占める濃度の割合","香りの持続時間","価格帯"],a:1,
+   e:"賦香率は香料原液の濃度割合。これが高いほど濃く長持ちし、分類（パルファン〜オーデコロン）の区別にもなる。"},
+  {c:"term",q:"トップ・ミドル・ベースのように、香りの構成要素・印象の単位を指す語は？",
+   o:["アコード","ノート","ムエット","アトマイザー"],a:1,
+   e:"ノート（note）は香りの構成要素を音符に例えた語。揮発の速さで三層に分け、これが香りのピラミッドを成す。"},
+  {c:"term",q:"肌につけずに香りを確認・比較するための細長い試香紙を何という？",
+   o:["ムエット（試香紙）","ブロッター瓶","アトマイザー","パレット"],a:0,
+   e:"ムエット（試香紙、ブロッターとも）は香りを紙にとって確認する道具。接客で複数を比較するときの基本ツール。"},
+
+  // ---- 接客と実用 ----
+  {c:"serve",q:"香水をつける部位として定番なのは？",
+   o:["髪の毛先のみ","手首・首筋など脈打つ場所","靴の中","服のボタン"],a:1,
+   e:"手首・耳の後ろ・首筋など体温の高い脈所につけると、温もりで香りが立ちやすい。量は少量から調整を。"},
+  {c:"serve",q:"香水をつけた後、避けたほうがよい行為は？",
+   o:["軽く乾かす","手首をこすり合わせる","少し時間をおく","脈所につける"],a:1,
+   e:"こすると摩擦と熱で香料の繊細な分子が壊れ、香りの構成が崩れて持続も短くなる。つけたら自然に乾かすのがよい。"},
+  {c:"serve",q:"香水の保管で避けるべき条件は？",
+   o:["冷暗所","高温・多湿・直射日光","立てて置く","キャップを閉める"],a:1,
+   e:"熱・湿気・光は香りや色を変質させる。直射日光や浴室を避け、涼しく暗い場所で保管するのが基本。"},
+  {c:"serve",q:"複数の香りを試して鼻が疲れたとき、リセット法として最も適切なのは？",
+   o:["コーヒー豆を嗅ぐ","強い香水をもう一つ嗅ぐ","間隔をおいて新鮮な空気を吸う","鼻を強くかむ"],a:2,
+   e:"「コーヒー豆でリセット」は広く言われるが科学的根拠は乏しい俗説。最も確実なのは嗅ぐ間隔をあけ、無香の外気を吸って嗅覚を休めること。"},
+  {c:"serve",q:"香りを強く出しすぎないための実用的なコツは？",
+   o:["首元に重ねづけする","下半身・少量に留め下から香らせる","服に直接スプレーする","一度に全身へ"],a:1,
+   e:"香りは下から上へ立ち上る性質を利用し、足首や腰など下半身に少量つけると、ふわりと自然に香らせやすい。"},
+  {c:"serve",q:"乾燥肌に香水をつけたときの傾向として正しいのは？",
+   o:["香りが長く残りやすい","香りが飛びやすい","色が変わる","必ず強くなる"],a:1,
+   e:"乾燥した肌は香りを留めにくく飛びやすい。保湿クリームなどで肌を整えておくと持続しやすくなる、と接客でよく案内される。"},
+  {c:"serve",q:"食事の席での香水マナーとして適切なのは？",
+   o:["料理の前に多めにつける","強い香りは控えめにする","香りで食欲を演出する","席で付け直す"],a:1,
+   e:"強い香りは料理や同席者の妨げになりうるため控えめに。レストランやお祝いの席ほど軽い香り・少量が無難。"},
+];
+
+QUESTIONS.forEach((q,i)=>q.id="q"+i);
+
+/* ---------------- 永続化（localStorage、無ければメモリ） ---------------- */
+const STORE_KEY = "parfum-quiz:v1";
+let store = { stats:{}, totals:{answered:0,correct:0} };
+
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) store = JSON.parse(raw);
+  }catch(e){ /* プライベートブラウズ等：メモリのまま続行 */ }
+  if(!store.stats) store.stats = {};
+  if(!store.totals) store.totals = {answered:0,correct:0};
+}
+function saveStore(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
+}
+function record(q, correct){
+  const s = store.stats[q.id] || {seen:0, wrong:0};
+  s.seen++; if(!correct) s.wrong++; else if(s.wrong>0) s.wrong--; // 正解で苦手度を1段やわらげる
+  store.stats[q.id] = s;
+  store.totals.answered++; if(correct) store.totals.correct++;
+  saveStore();
+}
+function weakIds(){
+  return Object.keys(store.stats).filter(id=>store.stats[id].wrong>0);
+}
+
+/* ---------------- 状態 ---------------- */
+const app = document.getElementById("app");
+let selectedCats = new Set(Object.keys(CATS));
+let countMode = 10;
+let session = null;
+
+const shuffle = arr => { const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const letter = i => ["A","B","C","D","E"][i];
+
+/* ---------------- ホーム ---------------- */
+function renderHome(){
+  const total = store.totals.answered;
+  const acc = total ? Math.round(store.totals.correct/total*100) : 0;
+  const weak = weakIds().length;
+
+  const chips = Object.entries(CATS).map(([k,v])=>{
+    const n = QUESTIONS.filter(q=>q.c===k).length;
+    const on = selectedCats.has(k);
+    return `<button class="chip" data-cat="${k}" aria-pressed="${on}" style="--hue:${v.hue}">
+      <span class="dot"></span>${v.label}<span class="n">${n}</span></button>`;
+  }).join("");
+
+  app.innerHTML = `
+  <div class="screen">
+    <div class="hero">
+      <div class="eyebrow" style="justify-content:center">Parfum · 香りの稽古場</div>
+      <h1>Le Nez</h1>
+      <div class="jp">香水知識トレーナー</div>
+      <p>選んで、間違えて、その場で深める。解けなかった問題は「苦手」に積み上がり、あとから狙い撃ちで復習できます。</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">分野をえらぶ<span class="meta">複数選択可</span></div>
+      <div class="chips">${chips}</div>
+      <button class="chip-all" id="toggleAll">${selectedCats.size===Object.keys(CATS).length?"すべて外す":"すべて選ぶ"}</button>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">出題数</div>
+      <div class="seg" id="countSeg">
+        <button data-n="10" aria-pressed="${countMode===10}">10問</button>
+        <button data-n="20" aria-pressed="${countMode===20}">20問</button>
+        <button data-n="0" aria-pressed="${countMode===0}">すべて</button>
+      </div>
+    </div>
+
+    <button class="start" id="startBtn">出題をはじめる</button>
+    <button class="review-btn" id="reviewBtn" ${weak?"":"disabled"}>
+      苦手だけを復習 <span class="cnt">${weak}</span> 問
+    </button>
+
+    <div class="panel" style="margin-top:16px">
+      <div class="panel-label">これまでの記録</div>
+      <div class="stat-row">
+        <div class="stat"><div class="v">${acc}<span style="font-size:16px">%</span></div><div class="l">累計正答率</div></div>
+        <div class="stat"><div class="v">${total}</div><div class="l">解いた問題</div></div>
+        <div class="stat"><div class="v">${weak}</div><div class="l">苦手リスト</div></div>
+      </div>
+      ${total?`<button class="reset-link" id="resetBtn">記録をリセットする</button>`:``}
+    </div>
+
+    <div class="footnote">— 香りは下から立ち上る。知識も、足元の一問から。 —</div>
+  </div>`;
+
+  app.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+    const k=c.dataset.cat;
+    if(selectedCats.has(k)) selectedCats.delete(k); else selectedCats.add(k);
+    renderHome();
+  });
+  app.querySelector("#toggleAll").onclick=()=>{
+    if(selectedCats.size===Object.keys(CATS).length) selectedCats.clear();
+    else selectedCats=new Set(Object.keys(CATS));
+    renderHome();
+  };
+  app.querySelectorAll("#countSeg button").forEach(b=>b.onclick=()=>{
+    countMode=parseInt(b.dataset.n,10); renderHome();
+  });
+  const startBtn=app.querySelector("#startBtn");
+  startBtn.disabled = selectedCats.size===0;
+  startBtn.onclick=()=>startSession("normal");
+  app.querySelector("#reviewBtn").onclick=()=>startSession("review");
+  const reset=app.querySelector("#resetBtn");
+  if(reset) reset.onclick=()=>{
+    store={stats:{},totals:{answered:0,correct:0}}; saveStore(); renderHome();
+  };
+}
+
+/* ---------------- セッション開始 ---------------- */
+function startSession(mode){
+  let pool;
+  if(mode==="review"){
+    const ids=new Set(weakIds());
+    pool=QUESTIONS.filter(q=>ids.has(q.id));
+  }else{
+    pool=QUESTIONS.filter(q=>selectedCats.has(q.c));
+  }
+  pool=shuffle(pool);
+  if(countMode>0 && mode!=="review") pool=pool.slice(0,countMode);
+  if(pool.length===0){ renderHome(); return; }
+  session={ mode, pool, i:0, score:0, perCat:{}, wrong:[] };
+  renderQuestion();
+}
+
+/* ---------------- 出題画面 ---------------- */
+function renderQuestion(){
+  const {pool,i}=session;
+  const q=pool[i];
+  const cat=CATS[q.c];
+  const pct=Math.round(i/pool.length*100);
+  const opts=q.o.map((t,k)=>`
+    <button class="opt" data-k="${k}">
+      <span class="mark">${letter(k)}</span><span>${t}</span>
+    </button>`).join("");
+
+  app.innerHTML=`
+  <div class="screen" style="--hue:${cat.hue}">
+    <div class="q-top">
+      <div class="q-cat"><span class="dot"></span>${cat.label}</div>
+      <div class="q-count">${i+1} / ${pool.length}</div>
+    </div>
+    <div class="trail"><i style="width:${pct}%"></i></div>
+    <div class="question">${q.q}</div>
+    <div class="options" id="opts">${opts}</div>
+    <div id="after"></div>
+  </div>`;
+
+  const optEls=[...app.querySelectorAll(".opt")];
+  optEls.forEach(el=>el.onclick=()=>answer(parseInt(el.dataset.k,10),optEls,q));
+}
+
+function answer(choice, optEls, q){
+  const correct = choice===q.a;
+  optEls.forEach((el,k)=>{
+    el.disabled=true;
+    if(k===q.a) el.classList.add("is-correct");
+    else if(k===choice) el.classList.add("is-wrong");
+    else el.classList.add("dim");
+  });
+  if(correct) session.score++;
+  else session.wrong.push(q.id);
+  const pc=session.perCat[q.c]||{c:0,t:0};
+  pc.t++; if(correct)pc.c++; session.perCat[q.c]=pc;
+  record(q, correct);
+
+  const isLast = session.i >= session.pool.length-1;
+  app.querySelector("#after").innerHTML=`
+    <div class="explain">
+      <div class="verdict ${correct?"ok":"ng"}">${correct?"正解":"惜しい"}</div>
+      <p>${q.e}</p>
+    </div>
+    <button class="next" id="nextBtn">${isLast?"結果をみる":"次の問題へ"}</button>`;
+  const nextBtn=app.querySelector("#nextBtn");
+  nextBtn.focus();
+  nextBtn.onclick=()=>{
+    if(isLast){ renderResult(); }
+    else { session.i++; renderQuestion(); }
+  };
+}
+
+/* ---------------- 結果画面 ---------------- */
+function renderResult(){
+  const total=session.pool.length;
+  const score=session.score;
+  const pct=Math.round(score/total*100);
+  const fill=Math.max(6, Math.round(pct*0.62));
+
+  let praise;
+  if(pct===100) praise="完璧。香りの構造があなたの中で立っています。";
+  else if(pct>=80) praise="見事。実戦で使える深さです。";
+  else if(pct>=60) praise="好調。あと一歩で骨格が固まります。";
+  else if(pct>=40) praise="伸びしろの層。間違えた分が次の糧に。";
+  else praise="ここが出発点。苦手復習で確実に積み上げましょう。";
+
+  const bars=Object.entries(session.perCat).map(([k,v])=>{
+    const p=Math.round(v.c/v.t*100);
+    return `<div class="bar-row" style="--hue:${CATS[k].hue}">
+      <div class="bar-head"><span class="name"><span class="dot"></span>${CATS[k].label}</span>
+      <span class="pct">${v.c}/${v.t}・${p}%</span></div>
+      <div class="bar"><i style="width:${p}%"></i></div></div>`;
+  }).join("");
+
+  const newWrong=session.wrong.length;
+
+  app.innerHTML=`
+  <div class="screen result">
+    <svg class="bottle" width="92" height="118" viewBox="0 0 92 118" aria-hidden="true">
+      <defs><clipPath id="b"><path d="M22 40 h48 a6 6 0 0 1 6 6 v60 a8 8 0 0 1 -8 8 h-44 a8 8 0 0 1 -8 -8 v-60 a6 6 0 0 1 6 -6 z"/></clipPath></defs>
+      <rect x="38" y="6" width="16" height="14" rx="2" fill="none" stroke="var(--line)" stroke-width="2"/>
+      <rect x="34" y="20" width="24" height="10" rx="2" fill="var(--pink-pale)"/>
+      <rect x="32" y="30" width="28" height="12" fill="var(--surface-2)" stroke="var(--line)" stroke-width="1.5"/>
+      <g clip-path="url(#b)">
+        <rect x="16" y="${114-fill}" width="60" height="${fill+4}" fill="var(--rose)" opacity="0.82"/>
+        <rect x="16" y="${114-fill}" width="60" height="3" fill="var(--pink-dusty)"/>
+      </g>
+      <path d="M22 40 h48 a6 6 0 0 1 6 6 v60 a8 8 0 0 1 -8 8 h-44 a8 8 0 0 1 -8 -8 v-60 a6 6 0 0 1 6 -6 z"
+        fill="none" stroke="var(--rose)" stroke-width="2"/>
+    </svg>
+    <h2>${score} / ${total}</h2>
+    <div class="sub">正答率 ${pct}%　—　${praise}</div>
+    <div class="bars">${bars}</div>
+    ${newWrong?`<button class="review-btn" id="rev2" style="border-color:var(--rose)">
+      この回の間違い <span class="cnt">${newWrong}</span> 問をすぐ復習</button>`:``}
+    <button class="start" id="again" style="margin-top:11px">最初の画面へ</button>
+    <div class="footnote">— ドライダウンまで見届けてこそ、その香りがわかる。 —</div>
+  </div>`;
+
+  if(newWrong){
+    app.querySelector("#rev2").onclick=()=>{
+      const ids=new Set(session.wrong);
+      session={mode:"review",pool:shuffle(QUESTIONS.filter(q=>ids.has(q.id))),i:0,score:0,perCat:{},wrong:[]};
+      renderQuestion();
+    };
+  }
+  app.querySelector("#again").onclick=()=>renderHome();
+}
+
+/* ---------------- 起動 ---------------- */
+loadStore();
+renderHome();
+</script>
+</body>
+</html>
